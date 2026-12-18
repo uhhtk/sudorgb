@@ -58,7 +58,7 @@ Item {
     function krakenModeFor(effect) {
         return effect === "rainbow" ? "spectrum" : effect === "breathing" ? "breathing" : effect === "off" ? "off" : "fixed"
     }
-    function applyAll(final) {
+    function applyAll(isFinal) {
         Rgb.applyEffectAll(allEffect, [allColor], allSpeed, allBrightness)
         // Not gated on Kraken.ready: if the cooler is (re)connecting, the service
         // stores the effect and applies it the moment it is ready.
@@ -69,10 +69,10 @@ Item {
     }
     Timer { id: allThrottle; interval: 60; onTriggered: page.applyAll(false) }
 
-    function onWheel(c, final) {
+    function onWheel(c, isFinal) {
         if (selection === "all") {
             allColor = c
-            if (allEffect === "static" || allEffect === "breathing") { if (final) applyAll(true); else if (!allThrottle.running) allThrottle.start() }
+            if (allEffect === "static" || allEffect === "breathing") { if (isFinal) applyAll(true); else if (!allThrottle.running) allThrottle.start() }
         } else if (isKraken) {
             const cols = kColors.slice()
             cols[kColorIndex] = c.toString()
@@ -82,7 +82,7 @@ Item {
             if (modeColorIndex >= 0) {
                 const cols = (dev.modes[dev.activeMode].colors || []).map(x => x.toString())
                 cols[modeColorIndex] = c.toString()
-                if (final || !devModeThrottle.running) { Rgb.setDeviceMode(selection, dev.activeMode, { colors: cols }); devModeThrottle.start() }
+                if (isFinal || !devModeThrottle.running) { Rgb.setDeviceMode(selection, dev.activeMode, { colors: cols }); devModeThrottle.start() }
             } else {
                 Rgb.setDeviceColor(selection, c)
             }
